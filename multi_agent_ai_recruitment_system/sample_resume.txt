@@ -1,0 +1,12 @@
+Aarav Shah
+Python Backend Engineer
+Email: aarav@example.com
+
+Summary:
+Backend developer with 3 years of experience building REST API services.
+
+Skills:
+Python, FastAPI, PostgreSQL, Docker, Git, AWS, Redis, Linux.
+
+Experience:
+Built REST APIs using FastAPI, deployed Docker containers, and worked with PostgreSQL databases.

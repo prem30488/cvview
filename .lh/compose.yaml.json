@@ -1,0 +1,66 @@
+{
+    "sourceFile": "compose.yaml",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 12,
+            "patches": [
+                {
+                    "date": 1796220081927,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1796220583650,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,10 +1,12 @@\n services:\r\n   ollama:\r\n-    build:\r\n-      context: ./docker-ollama\r\n-      dockerfile: Dockerfile\r\n+  \r\n+    image: ollama/ollama:latest\r\n     container_name: ollama\r\n+    command: [\"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; wait\"]\r\n+    volumes:\r\n+      - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n   recruitment:\r\n     build:\r\n@@ -55,5 +57,6 @@\n     environment:\r\n       VITE_API_URL: http://localhost:8009\r\n \r\n volumes:\r\n-  recruitment_pgdata:\n\\ No newline at end of file\n+  recruitment_pgdata:\r\n+  ollama_models:\n\\ No newline at end of file\n"
+                },
+                {
+                    "date": 1796220588748,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,7 +1,7 @@\n services:\r\n   ollama:\r\n-  \r\n+    context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n     command: [\"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; wait\"]\r\n     volumes:\r\n"
+                },
+                {
+                    "date": 1796220653782,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,9 +2,9 @@\n   ollama:\r\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [\"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; wait\"]\r\n+    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n@@ -35,9 +35,9 @@\n       POSTGRES_USER: 'postgres'\r\n     labels:\r\n       - \"org.springframework.boot.service-connection=postgres\"\r\n     healthcheck:\r\n-      test: [\"CMD-SHELL\", \"pg_isready -U postgres -d recruitment\"]\r\n+      test: [ \"CMD-SHELL\", \"pg_isready -U postgres -d recruitment\" ]\r\n       interval: 10s\r\n       timeout: 5s\r\n       retries: 10\r\n       start_period: 10s\r\n@@ -58,5 +58,5 @@\n       VITE_API_URL: http://localhost:8009\r\n \r\n volumes:\r\n   recruitment_pgdata:\r\n-  ollama_models:\n\\ No newline at end of file\n+  ollama_models:\r\n"
+                },
+                {
+                    "date": 1796220706865,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,9 +2,11 @@\n   ollama:\r\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; wait\" ]\r\n+    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n+ollama pull mxbai-embed-large\\n\\\r\n+ollama pull nomic-embed-text\\n\\ wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220713157,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,10 +3,10 @@\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n     command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n-ollama pull mxbai-embed-large\\n\\\r\n-ollama pull nomic-embed-text\\n\\ wait\" ]\r\n+ollama pull mxbai-embed-large\r\n+ollama pull nomic-embed-text wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220718744,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,10 +3,9 @@\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n     command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n-ollama pull mxbai-embed-large\r\n-ollama pull nomic-embed-text wait\" ]\r\n+ollama pull mxbai-embed-large\\n\\ollama pull nomic-embed-text wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220726835,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n     command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n-ollama pull mxbai-embed-large\\n\\ollama pull nomic-embed-text wait\" ]\r\n+ollama pull mxbai-embed-large ama pull nomic-embed-text wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220733284,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -3,9 +3,9 @@\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n     command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n-ollama pull mxbai-embed-large ama pull nomic-embed-text wait\" ]\r\n+ollama pull mxbai-embed-large; ollama pull nomic-embed-text wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220742102,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,10 +2,10 @@\n   ollama:\r\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest\\n\\\r\n-ollama pull mxbai-embed-large; ollama pull nomic-embed-text wait\" ]\r\n+    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:lates\r\n+ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796220754019,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -2,9 +2,9 @@\n   ollama:\r\n     context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:lates\r\n+    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest;\r\n ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n"
+                },
+                {
+                    "date": 1796220765711,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,11 +1,9 @@\n services:\r\n   ollama:\r\n-    context: ./docker-ollama\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest;\r\n-ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n+    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest;ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                },
+                {
+                    "date": 1796221012746,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,9 +1,10 @@\n services:\r\n   ollama:\r\n     image: ollama/ollama:latest\r\n     container_name: ollama\r\n-    command: [ \"sh\", \"-c\", \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull llama3.2:latest;ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n+    entrypoint: [ \"sh\", \"-c\" ]\r\n+    command: [ \"ollama serve & sleep 5; ollama pull llama3.2; ollama pull mxbai-embed-large; ollama pull nomic-embed-text; wait\" ]\r\n     volumes:\r\n       - ollama_models:/root/.ollama\r\n     ports:\r\n       - \"11434:11434\"\r\n"
+                }
+            ],
+            "date": 1796220081927,
+            "name": "Commit-0",
+            "content": "services:\r\n  ollama:\r\n    build:\r\n      context: ./docker-ollama\r\n      dockerfile: Dockerfile\r\n    container_name: ollama\r\n    ports:\r\n      - \"11434:11434\"\r\n  recruitment:\r\n    build:\r\n      context: ./multi_agent_ai_recruitment_system\r\n      dockerfile: Dockerfile\r\n    container_name: recruitment\r\n    environment:\r\n      LLM_PROVIDER: ollama\r\n      OLLAMA_BASE_URL: http://ollama:11434\r\n      OLLAMA_MODEL: llama3.2\r\n      MAX_UPLOAD_MB: 10\r\n      DATABASE_URL: postgresql+psycopg2://postgres:postgres@pgvector:5432/recruitment\r\n    depends_on:\r\n      ollama:\r\n        condition: service_started\r\n      pgvector:\r\n        condition: service_healthy\r\n    ports:\r\n      - \"8009:8009\"\r\n  pgvector:\r\n    image: 'pgvector/pgvector:pg16'\r\n    container_name: pgvector\r\n    environment:\r\n      POSTGRES_DB: 'recruitment'\r\n      POSTGRES_PASSWORD: 'postgres'\r\n      POSTGRES_USER: 'postgres'\r\n    labels:\r\n      - \"org.springframework.boot.service-connection=postgres\"\r\n    healthcheck:\r\n      test: [\"CMD-SHELL\", \"pg_isready -U postgres -d recruitment\"]\r\n      interval: 10s\r\n      timeout: 5s\r\n      retries: 10\r\n      start_period: 10s\r\n    volumes:\r\n      - recruitment_pgdata:/var/lib/postgresql/data\r\n    ports:\r\n      - '5432:5432'\r\n  recruitment-frontend:\r\n    build:\r\n      context: ./multi_agent_ai_recruitment_system/frontend\r\n      dockerfile: Dockerfile\r\n    container_name: recruitment-frontend\r\n    depends_on:\r\n      - recruitment\r\n    ports:\r\n      - \"5173:5173\"\r\n    environment:\r\n      VITE_API_URL: http://localhost:8009\r\n\r\nvolumes:\r\n  recruitment_pgdata:"
+        }
+    ]
+}

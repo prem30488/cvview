@@ -1,0 +1,62 @@
+services:
+  ollama:
+    
+    image: ollama/ollama:latest
+    container_name: ollama
+    command: ["sh", "-c", "ollama serve & sleep 5; ollama pull llama3.2; wait"]
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "11434:11434"
+  recruitment:
+    build:
+      context: ./multi_agent_ai_recruitment_system
+      dockerfile: Dockerfile
+    container_name: recruitment
+    environment:
+      LLM_PROVIDER: ollama
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: llama3.2
+      MAX_UPLOAD_MB: 10
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@pgvector:5432/recruitment
+    depends_on:
+      ollama:
+        condition: service_started
+      pgvector:
+        condition: service_healthy
+    ports:
+      - "8009:8009"
+  pgvector:
+    image: 'pgvector/pgvector:pg16'
+    container_name: pgvector
+    environment:
+      POSTGRES_DB: 'recruitment'
+      POSTGRES_PASSWORD: 'postgres'
+      POSTGRES_USER: 'postgres'
+    labels:
+      - "org.springframework.boot.service-connection=postgres"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d recruitment"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    volumes:
+      - recruitment_pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+  recruitment-frontend:
+    build:
+      context: ./multi_agent_ai_recruitment_system/frontend
+      dockerfile: Dockerfile
+    container_name: recruitment-frontend
+    depends_on:
+      - recruitment
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8009
+
+volumes:
+  recruitment_pgdata:
+  ollama_models:

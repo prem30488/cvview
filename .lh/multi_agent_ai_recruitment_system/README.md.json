@@ -1,0 +1,18 @@
+{
+    "sourceFile": "multi_agent_ai_recruitment_system/README.md",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 0,
+            "patches": [
+                {
+                    "date": 1796221459334,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                }
+            ],
+            "date": 1796221459334,
+            "name": "Commit-0",
+            "content": "# Multi-Agent AI Recruitment System\n\nA runnable starter project using **FastAPI + LangGraph + Python NLP**. It accepts PDF/DOCX/TXT resumes, extracts skills, compares candidates with a job description, ranks candidates, and generates interview questions.\n\n## Features\n- Resume upload (PDF, DOCX, TXT)\n- Job description submission\n- Resume text extraction\n- Agent workflow:\n  1. Resume Parsing Agent\n  2. Skill Extraction Agent\n  3. Job Matching Agent\n  4. Candidate Ranking Agent\n  5. Interview Question Agent\n- Explainable matching score and matched/missing skills\n- Optional Ollama LLM integration; deterministic fallback works without an LLM\n- FastAPI Swagger UI\n\n> This is an academic/demo project, not an automated hiring decision system. Use scores only as decision support. Do not use protected characteristics or sensitive personal information for ranking. Human review is required.\n\n## 1. Requirements\n- Python 3.10+\n- Optional: Ollama installed locally with a model such as `llama3.2`\n\n## 2. Setup (Windows PowerShell)\n```powershell\ncd multi_agent_ai_recruitment_system\npy -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install -r requirements.txt\ncopy .env.example .env\nuvicorn app.main:app --reload\n```\nOpen http://127.0.0.1:8000/docs\n\n## 3. Optional Ollama setup\nInstall/start Ollama, then:\n```powershell\nollama pull llama3.2\n```\nSet in `.env`:\n```env\nLLM_PROVIDER=ollama\nOLLAMA_BASE_URL=http://localhost:11434\nOLLAMA_MODEL=llama3.2\n```\nIf Ollama is unavailable, the system automatically uses the built-in rule-based extraction and question generation.\n\n## 4. API workflow\n1. `POST /jobs` with `title` and `description`\n2. `POST /jobs/{job_id}/analyze` with one or more resume files (`files`)\n3. `GET /jobs/{job_id}/results`\n\nExample job:\n```json\n{\n  \"title\": \"Python Backend Developer\",\n  \"description\": \"Looking for Python, FastAPI, REST API, PostgreSQL, Docker, AWS and 3+ years backend experience.\"\n}\n```\n\n## 5. Project structure\n```text\napp/\n  main.py             FastAPI endpoints\n  agents.py           LangGraph multi-agent workflow\n  llm.py              Optional Ollama LLM adapter\n  schemas.py          Pydantic request/response models\n  resume_parser.py    PDF/DOCX/TXT extraction\n  scoring.py          Explainable skill matching\n  storage.py          In-memory demo storage\n  config.py           Environment configuration\n```\n\n## Notes\n- PDF extraction works best with text-based PDFs. OCR for scanned PDFs is not included.\n- Add authentication, consent, file retention/deletion controls, audit logs, malware scanning, and human review before any real deployment.\n"
+        }
+    ]
+}

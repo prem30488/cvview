@@ -1,0 +1,182 @@
+{
+    "sourceFile": "multi_agent_ai_recruitment_system/tests/test_scoring.py",
+    "activeCommit": 0,
+    "commits": [
+        {
+            "activePatchIndex": 41,
+            "patches": [
+                {
+                    "date": 1796223545009,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n"
+                },
+                {
+                    "date": 1796223551290,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -66,9 +66,9 @@\n     Bachelor of Science in Computer Science, University of Northbridge, 2016 - 2020, GPA: 3.8\n     Master of Science in Data Science | Easton Institute of Technology | 2021 – 2023 | 91%\n     B.Tech in Information Technology (2018 - 2022)\n     Anna University\n-    \n+    2010 | \n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n"
+                },
+                {
+                    "date": 1796223571900,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -66,9 +66,18 @@\n     Bachelor of Science in Computer Science, University of Northbridge, 2016 - 2020, GPA: 3.8\n     Master of Science in Data Science | Easton Institute of Technology | 2021 – 2023 | 91%\n     B.Tech in Information Technology (2018 - 2022)\n     Anna University\n-    2010 | \n+    2010 MasterofTechnology,ComputerScience&Engineering Nirma\n+University\n+2012 8.06/10\n+2005 BachelorofEngineering,ComputerEngineering SVIT,Gujarat\n+University\n+2009 68%\n+2004 H.S.C,Science GSHSEB\n+2005 70%\n+2002 S.S.C,GurukulSchool GSHSEB\n+2003 84.29%\n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n"
+                },
+                {
+                    "date": 1796223589157,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -102,5 +102,12 @@\n             \"degree\": \"B.Tech in Information Technology\",\n             \"university\": \"Anna University\",\n             \"grade\": \"\",\n         },\n+        {\n+                    \"from\": \"2018\",\n+                    \"to\": \"2022\",\n+                    \"degree\": \"B.Tech in Information Technology\",\n+                    \"university\": \"Anna University\",\n+                    \"grade\": \"\",\n+                },\n     ]\n"
+                },
+                {
+                    "date": 1796223612027,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -103,11 +103,11 @@\n             \"university\": \"Anna University\",\n             \"grade\": \"\",\n         },\n         {\n-                    \"from\": \"2018\",\n-                    \"to\": \"2022\",\n-                    \"degree\": \"B.Tech in Information Technology\",\n-                    \"university\": \"Anna University\",\n-                    \"grade\": \"\",\n-                },\n+            \"from\": \"2010\",\n+            \"to\": \"2022\",\n+            \"degree\": \"B.Tech in Information Technology\",\n+            \"university\": \"Anna University\",\n+            \"grade\": \"\",\n+        },\n     ]\n"
+                },
+                {
+                    "date": 1796223618880,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -104,10 +104,10 @@\n             \"grade\": \"\",\n         },\n         {\n             \"from\": \"2010\",\n-            \"to\": \"2022\",\n-            \"degree\": \"B.Tech in Information Technology\",\n+            \"to\": \"2012\",\n+            \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n             \"university\": \"Anna University\",\n             \"grade\": \"\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223625286,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -106,8 +106,8 @@\n         {\n             \"from\": \"2010\",\n             \"to\": \"2012\",\n             \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n-            \"university\": \"Anna University\",\n+            \"university\": \"Nirma University\",\n             \"grade\": \"\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223630475,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -107,7 +107,7 @@\n             \"from\": \"2010\",\n             \"to\": \"2012\",\n             \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n             \"university\": \"Nirma University\",\n-            \"grade\": \"\",\n+            \"grade\": \"8.06\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223638172,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -107,7 +107,14 @@\n             \"from\": \"2010\",\n             \"to\": \"2012\",\n             \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n             \"university\": \"Nirma University\",\n-            \"grade\": \"8.06\",\n+            \"grade\": \"8.06/10\",\n         },\n+        {\n+                    \"from\": \"2010\",\n+                    \"to\": \"2012\",\n+                    \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n+                    \"university\": \"Nirma University\",\n+                    \"grade\": \"8.06/10\",\n+                },\n     ]\n"
+                },
+                {
+                    "date": 1796223661881,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -110,11 +110,11 @@\n             \"university\": \"Nirma University\",\n             \"grade\": \"8.06/10\",\n         },\n         {\n-                    \"from\": \"2010\",\n-                    \"to\": \"2012\",\n-                    \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n-                    \"university\": \"Nirma University\",\n-                    \"grade\": \"8.06/10\",\n-                },\n+            \"from\": \"2005\",\n+            \"to\": \"2012\",\n+            \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n+            \"university\": \"Nirma University\",\n+            \"grade\": \"8.06/10\",\n+        },\n     ]\n"
+                },
+                {
+                    "date": 1796223670005,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -111,10 +111,10 @@\n             \"grade\": \"8.06/10\",\n         },\n         {\n             \"from\": \"2005\",\n-            \"to\": \"2012\",\n-            \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n+            \"to\": \"2009\",\n+            \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n             \"university\": \"Nirma University\",\n             \"grade\": \"8.06/10\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223677361,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -113,8 +113,8 @@\n         {\n             \"from\": \"2005\",\n             \"to\": \"2009\",\n             \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n-            \"university\": \"Nirma University\",\n+            \"university\": \"Gujarat University\",\n             \"grade\": \"8.06/10\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223683314,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -114,7 +114,7 @@\n             \"from\": \"2005\",\n             \"to\": \"2009\",\n             \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n             \"university\": \"Gujarat University\",\n-            \"grade\": \"8.06/10\",\n+            \"grade\": \"68%\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796223688608,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -116,5 +116,12 @@\n             \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n         },\n+        {\n+                    \"from\": \"2005\",\n+                    \"to\": \"2009\",\n+                    \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n+                    \"university\": \"Gujarat University\",\n+                    \"grade\": \"68%\",\n+                },\n     ]\n"
+                },
+                {
+                    "date": 1796223695229,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -117,8 +117,15 @@\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n         },\n         {\n+            \"from\": \"2005\",\n+            \"to\": \"2009\",\n+            \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n+            \"university\": \"Gujarat University\",\n+            \"grade\": \"68%\",\n+        },\n+        {\n                     \"from\": \"2005\",\n                     \"to\": \"2009\",\n                     \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n                     \"university\": \"Gujarat University\",\n"
+                },
+                {
+                    "date": 1796223700511,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -124,11 +124,11 @@\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n         },\n         {\n-                    \"from\": \"2005\",\n-                    \"to\": \"2009\",\n-                    \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n-                    \"university\": \"Gujarat University\",\n-                    \"grade\": \"68%\",\n-                },\n+            \"from\": \"2005\",\n+            \"to\": \"2009\",\n+            \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n+            \"university\": \"Gujarat University\",\n+            \"grade\": \"68%\",\n+        },\n     ]\n"
+                },
+                {
+                    "date": 1796223729588,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -117,9 +117,9 @@\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n         },\n         {\n-            \"from\": \"2005\",\n+            \"from\": \"2004\",\n             \"to\": \"2009\",\n             \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n"
+                },
+                {
+                    "date": 1796223735952,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -118,10 +118,10 @@\n             \"grade\": \"68%\",\n         },\n         {\n             \"from\": \"2004\",\n-            \"to\": \"2009\",\n-            \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n+            \"to\": \"2005\",\n+            \"degree\": \"H.S.C,Science\",\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n         },\n         {\n"
+                },
+                {
+                    "date": 1796223742517,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -120,9 +120,9 @@\n         {\n             \"from\": \"2004\",\n             \"to\": \"2005\",\n             \"degree\": \"H.S.C,Science\",\n-            \"university\": \"Gujarat University\",\n+            \"university\": \"G\",\n             \"grade\": \"68%\",\n         },\n         {\n             \"from\": \"2005\",\n"
+                },
+                {
+                    "date": 1796223749064,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -120,9 +120,9 @@\n         {\n             \"from\": \"2004\",\n             \"to\": \"2005\",\n             \"degree\": \"H.S.C,Science\",\n-            \"university\": \"G\",\n+            \"university\": \"GSHSEB\",\n             \"grade\": \"68%\",\n         },\n         {\n             \"from\": \"2005\",\n"
+                },
+                {
+                    "date": 1796223755078,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -121,9 +121,9 @@\n             \"from\": \"2004\",\n             \"to\": \"2005\",\n             \"degree\": \"H.S.C,Science\",\n             \"university\": \"GSHSEB\",\n-            \"grade\": \"68%\",\n+            \"grade\": \"70%\",\n         },\n         {\n             \"from\": \"2005\",\n             \"to\": \"2009\",\n"
+                },
+                {
+                    "date": 1796223774532,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -124,9 +124,9 @@\n             \"university\": \"GSHSEB\",\n             \"grade\": \"70%\",\n         },\n         {\n-            \"from\": \"2005\",\n+            \"from\": \"2002\",\n             \"to\": \"2009\",\n             \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n             \"university\": \"Gujarat University\",\n             \"grade\": \"68%\",\n"
+                },
+                {
+                    "date": 1796223798658,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -125,10 +125,10 @@\n             \"grade\": \"70%\",\n         },\n         {\n             \"from\": \"2002\",\n-            \"to\": \"2009\",\n-            \"degree\": \"BachelorofEngineering,ComputerEngineering SVIT\",\n-            \"university\": \"Gujarat University\",\n-            \"grade\": \"68%\",\n+            \"to\": \"2003\",\n+            \"degree\": \"S.S.C\",\n+            \"university\": \"GurukulSchool GSHSEB\",\n+            \"grade\": \"84.29%\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796320154049,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -1,6 +1,8 @@\n+from unittest.mock import patch\n+\n from app.scoring import extract_skills, score_candidate\n-from app.resume_parser import parse_resume_details\n+from app.resume_parser import extract_resume_details, parse_resume_details\n \n def test_extract_skills():\n     assert \"python\" in extract_skills(\"Built APIs using Python and FastAPI\")\n \n@@ -49,8 +51,29 @@\n     assert \"AWS Certified Developer\" in details[\"certifications\"]\n     assert \"English\" in details[\"languages\"]\n \n \n+def test_parse_resume_details_combines_repeated_experience_sections():\n+    text = \"\"\"\n+    Experience\n+    Senior Engineer at Example Corp\n+\n+    Education\n+    Bachelor of Science in Computer Science\n+\n+    Professional Experience\n+    Data Analyst at Northwind Ltd\n+\n+    Skills\n+    Python\n+    \"\"\"\n+\n+    experience = parse_resume_details(text)[\"job_experience_details\"][\"details\"]\n+\n+    assert \"Senior Engineer at Example Corp\" in experience\n+    assert \"Data Analyst at Northwind Ltd\" in experience\n+\n+\n def test_parse_resume_summary_keeps_more_than_eight_lines():\n     summary_lines = [f\"Professional summary line {number}.\" for number in range(1, 16)]\n     text = \"Professional Summary\\n\" + \"\\n\".join(summary_lines) + \"\\nExperience\\nSoftware Engineer at Example Corp\"\n \n@@ -76,8 +99,19 @@\n 2004 H.S.C,Science GSHSEB\n 2005 70%\n 2002 S.S.C,GurukulSchool GSHSEB\n 2003 84.29%\n+Rajiv Gandhi University of Knowledge Technologies (RGUKT)\n+B.Tech in Computer Science and Engineering, CGPA: 9.2 / 10.0\n+Rajiv Gandhi University of Knowledge Technologies (RGUKT)\n+Ongole, Andhra Pradesh\n+2023– 2027\n+Ongole, Andhra Pradesh\n+Pre University Course, CGPA: 9.8 / 10.0\n+Professional Experience\n+Deep Learning Intern\n+Geo Climate Risk Solutions\n+2021– 2023\n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n@@ -131,4 +165,73 @@\n             \"university\": \"GurukulSchool GSHSEB\",\n             \"grade\": \"84.29%\",\n         },\n     ]\n+\n+\n+def test_parse_education_with_educational_qualifications_heading():\n+    text = \"\"\"\n+    Educational Qualifications\n+    Bachelor of Engineering, Gujarat University, 2005 - 2009\n+    \"\"\"\n+\n+    records = parse_resume_details(text)[\"education_details\"]\n+\n+    assert records[0][\"from\"] == \"2005\"\n+    assert records[0][\"to\"] == \"2009\"\n+    assert records[0][\"university\"] == \"Gujarat University\"\n+\n+\n+def test_extract_resume_details_uses_ocr_when_pdf_text_has_no_education():\n+    ocr_text = \"\"\"\n+    Education\n+    2010 MasterofTechnology,ComputerScience&Engineering Nirma\n+    University\n+    2012 8.06/10\n+    \"\"\"\n+    with patch(\"app.resume_parser.extract_text\", side_effect=[\"Native PDF text only\", ocr_text]) as extract:\n+        extracted_text, details = extract_resume_details(\"resume.pdf\", b\"%PDF\")\n+\n+    assert extracted_text == ocr_text\n+    assert details[\"education_details\"][0] == {\n+        \"from\": \"2010\",\n+        \"to\": \"2012\",\n+        \"degree\": \"MasterofTechnology,ComputerScience&Engineering\",\n+        \"university\": \"Nirma University\",\n+        \"grade\": \"8.06/10\",\n+    }\n+    extract.assert_called_with(\"resume.pdf\", b\"%PDF\", force_ocr=True)\n+\n+\n+def test_extract_education_from_second_pdf_page():\n+    import pymupdf as fitz\n+\n+    education_text = \"\"\"\n+    Education\n+    2010 MasterofTechnology,ComputerScience&Engineering Nirma\n+    University\n+    2012 8.06/10\n+    2005 BachelorofEngineering,ComputerEngineering SVIT,Gujarat\n+    University\n+    2009 68%\n+    \"\"\"\n+    document = fitz.open()\n+    first_page = document.new_page()\n+    first_page.insert_textbox(\n+        fitz.Rect(50, 50, 540, 500),\n+        \"Resume overview. \" * 20,\n+        fontsize=11,\n+    )\n+    second_page = document.new_page()\n+    second_page.insert_textbox(\n+        fitz.Rect(50, 50, 540, 750),\n+        education_text,\n+        fontsize=11,\n+    )\n+    content = document.tobytes()\n+    document.close()\n+\n+    _, details = extract_resume_details(\"multi-page-resume.pdf\", content)\n+\n+    assert len(details[\"education_details\"]) == 2\n+    assert details[\"education_details\"][0][\"university\"] == \"Nirma University\"\n+    assert details[\"education_details\"][1][\"university\"] == \"Gujarat University\"\n"
+                },
+                {
+                    "date": 1796320171895,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -106,12 +106,8 @@\n Ongole, Andhra Pradesh\n 2023– 2027\n Ongole, Andhra Pradesh\n Pre University Course, CGPA: 9.8 / 10.0\n-Professional Experience\n-Deep Learning Intern\n-Geo Climate Risk Solutions\n-2021– 2023\n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n"
+                },
+                {
+                    "date": 1796320202366,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -160,8 +160,15 @@\n             \"degree\": \"S.S.C\",\n             \"university\": \"GurukulSchool GSHSEB\",\n             \"grade\": \"84.29%\",\n         },\n+        {\n+                    \"from\": \"2002\",\n+                    \"to\": \"2003\",\n+                    \"degree\": \"S.S.C\",\n+                    \"university\": \"GurukulSchool GSHSEB\",\n+                    \"grade\": \"84.29%\",\n+                },\n     ]\n \n \n def test_parse_education_with_educational_qualifications_heading():\n"
+                },
+                {
+                    "date": 1796320208242,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -161,14 +161,15 @@\n             \"university\": \"GurukulSchool GSHSEB\",\n             \"grade\": \"84.29%\",\n         },\n         {\n-                    \"from\": \"2002\",\n-                    \"to\": \"2003\",\n-                    \"degree\": \"S.S.C\",\n-                    \"university\": \"GurukulSchool GSHSEB\",\n-                    \"grade\": \"84.29%\",\n-                },\n+            \"from\": \"2002\",\n+            \"to\": \"2003\",\n+            \"degree\": \"S.S.C\",\n+            \"university\": \"GurukulSchool GSHSEB\",\n+            \"grade\": \"84.29%\",\n+        },\n+        \n     ]\n \n \n def test_parse_education_with_educational_qualifications_heading():\n"
+                },
+                {
+                    "date": 1796320215180,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -167,9 +167,15 @@\n             \"degree\": \"S.S.C\",\n             \"university\": \"GurukulSchool GSHSEB\",\n             \"grade\": \"84.29%\",\n         },\n-        \n+        {\n+            \"from\": \"2002\",\n+            \"to\": \"2003\",\n+            \"degree\": \"S.S.C\",\n+            \"university\": \"GurukulSchool GSHSEB\",\n+            \"grade\": \"84.29%\",\n+        },\n     ]\n \n \n def test_parse_education_with_educational_qualifications_heading():\n"
+                },
+                {
+                    "date": 1796320238948,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -164,9 +164,9 @@\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n             \"degree\": \"S.S.C\",\n-            \"university\": \"GurukulSchool GSHSEB\",\n+            \"university\": \"\",\n             \"grade\": \"84.29%\",\n         },\n         {\n             \"from\": \"2002\",\n"
+                },
+                {
+                    "date": 1796320246892,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -164,16 +164,16 @@\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n             \"degree\": \"S.S.C\",\n-            \"university\": \"\",\n+            \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"84.29%\",\n         },\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n             \"degree\": \"S.S.C\",\n-            \"university\": \"GurukulSchool GSHSEB\",\n+            \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"84.29%\",\n         },\n     ]\n \n"
+                },
+                {
+                    "date": 1796320264951,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -163,9 +163,9 @@\n         },\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n-            \"degree\": \"S.S.C\",\n+            \"degree\": \"B.Tech in Computer Science and Engineering\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"84.29%\",\n         },\n         {\n"
+                },
+                {
+                    "date": 1796320319027,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -170,9 +170,9 @@\n         },\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n-            \"degree\": \"S.S.C\",\n+            \"degree\": \"Pre University Course\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"84.29%\",\n         },\n     ]\n"
+                },
+                {
+                    "date": 1796320342694,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -165,9 +165,9 @@\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n             \"degree\": \"B.Tech in Computer Science and Engineering\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n-            \"grade\": \"84.29%\",\n+            \"grade\": \"9.2 / 10.0\",\n         },\n         {\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n"
+                },
+                {
+                    "date": 1796320357355,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -172,9 +172,9 @@\n             \"from\": \"2002\",\n             \"to\": \"2003\",\n             \"degree\": \"Pre University Course\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n-            \"grade\": \"84.29%\",\n+            \"grade\": \"9.8 / 10.0\",\n         },\n     ]\n \n \n"
+                },
+                {
+                    "date": 1796320394751,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -106,8 +106,9 @@\n Ongole, Andhra Pradesh\n 2023– 2027\n Ongole, Andhra Pradesh\n Pre University Course, CGPA: 9.8 / 10.0\n+\n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n"
+                },
+                {
+                    "date": 1796320408882,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -106,9 +106,9 @@\n Ongole, Andhra Pradesh\n 2023– 2027\n Ongole, Andhra Pradesh\n Pre University Course, CGPA: 9.8 / 10.0\n-\n+2021– 2023\n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"]\n \n"
+                },
+                {
+                    "date": 1796320419139,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -169,9 +169,9 @@\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.2 / 10.0\",\n         },\n         {\n-            \"from\": \"2002\",\n+            \"from\": \"202\",\n             \"to\": \"2003\",\n             \"degree\": \"Pre University Course\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.8 / 10.0\",\n"
+                },
+                {
+                    "date": 1796320431831,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -162,17 +162,17 @@\n             \"university\": \"GurukulSchool GSHSEB\",\n             \"grade\": \"84.29%\",\n         },\n         {\n-            \"from\": \"2002\",\n+            \"from\": \"2023\",\n             \"to\": \"2003\",\n             \"degree\": \"B.Tech in Computer Science and Engineering\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.2 / 10.0\",\n         },\n         {\n-            \"from\": \"202\",\n-            \"to\": \"2003\",\n+            \"from\": \"2021\",\n+            \"to\": \"2023\",\n             \"degree\": \"Pre University Course\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.8 / 10.0\",\n         },\n"
+                },
+                {
+                    "date": 1796320802512,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -109,9 +109,9 @@\n Pre University Course, CGPA: 9.8 / 10.0\n 2021– 2023\n     \"\"\"\n \n-    records = parse_resume_details(text)[\"education_details\"]\n+    records = parse_resume_details(text)[\"education_details\"] \n \n     assert records == [\n         {\n             \"from\": \"2016\",\n@@ -163,9 +163,9 @@\n             \"grade\": \"84.29%\",\n         },\n         {\n             \"from\": \"2023\",\n-            \"to\": \"2003\",\n+            \"to\": \"2027\",\n             \"degree\": \"B.Tech in Computer Science and Engineering\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.2 / 10.0\",\n         },\n"
+                },
+                {
+                    "date": 1796320811594,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -109,9 +109,9 @@\n Pre University Course, CGPA: 9.8 / 10.0\n 2021– 2023\n     \"\"\"\n \n-    records = parse_resume_details(text)[\"education_details\"] \n+    records = parse_resume_details(text)[\"education_details\"] | parse_resume_details(text)[\"education\"]\n \n     assert records == [\n         {\n             \"from\": \"2016\",\n"
+                },
+                {
+                    "date": 1796326139477,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -156,9 +156,17 @@\n 2023– 2027\n Ongole, Andhra Pradesh\n Pre University Course, CGPA: 9.8 / 10.0\n 2021– 2023\n-\n+Certification in Clinical Research : \n+U.K, 01/2007 \n+Aceas Institute - U.K \n+Bachelor of Homoeopathic Medicine \n+and Surgery : India  \n+North Gujarat university - India \n+HSC : Gujarat, India  \n+Gujarat higher Secondary Education \n+Board - Gujarat, India \n     \"\"\"\n \n     records = parse_resume_details(text)[\"education_details\"] | parse_resume_details(text)[\"education\"]\n \n"
+                },
+                {
+                    "date": 1796326383950,
+                    "content": "Index: \n===================================================================\n--- \n+++ \n@@ -236,9 +236,9 @@\n         },\n         {\n             \"from\": \"2021\",\n             \"to\": \"2023\",\n-            \"degree\": \"Aceas Institute - U.K \",\n+            \"degree\": \"Aceas Institute - U.K\",\n             \"university\": \"Rajiv Gandhi University of Knowledge Technologies (RGUKT)\",\n             \"grade\": \"9.8 / 10.0\",\n         },\n     ]\n"
+                }
+            ],
+            "date": 1796223545009,
+            "name": "Commit-0",
+            "content": "from app.scoring import extract_skills, score_candidate\nfrom app.resume_parser import parse_resume_details\n\ndef test_extract_skills():\n    assert \"python\" in extract_skills(\"Built APIs using Python and FastAPI\")\n\ndef test_score_candidate():\n    score, matched, missing, required = score_candidate([\"python\", \"fastapi\"], \"Need Python, FastAPI and Docker\")\n    assert score == 66.7\n    assert set(matched) == {\"python\", \"fastapi\"}\n    assert \"docker\" in missing\n\n\ndef test_parse_resume_details_extracts_enriched_sections():\n    text = \"\"\"\n    John Doe\n    john.doe@example.com\n    +1 555 123 4567\n    https://linkedin.com/in/johndoe\n    https://github.com/johndoe\n\n    Summary\n    Backend engineer with Python experience.\n\n    Experience\n    Senior Engineer at Example Corp\n\n    Education\n    BSc Computer Science\n\n    Projects\n    Built a recruitment platform\n\n    Certifications\n    AWS Certified Developer\n\n    Languages\n    English\n    Spanish\n\n    Skills\n    Python, FastAPI, PostgreSQL\n    \"\"\"\n    details = parse_resume_details(text)\n    assert details[\"email\"] == \"john.doe@example.com\"\n    assert details[\"linkedin\"] == [\"https://linkedin.com/in/johndoe\"]\n    assert details[\"github\"] == [\"https://github.com/johndoe\"]\n    assert \"Senior Engineer at Example Corp\" in details[\"job_experience_details\"][\"details\"]\n    assert \"AWS Certified Developer\" in details[\"certifications\"]\n    assert \"English\" in details[\"languages\"]\n\n\ndef test_parse_resume_summary_keeps_more_than_eight_lines():\n    summary_lines = [f\"Professional summary line {number}.\" for number in range(1, 16)]\n    text = \"Professional Summary\\n\" + \"\\n\".join(summary_lines) + \"\\nExperience\\nSoftware Engineer at Example Corp\"\n\n    details = parse_resume_details(text)\n\n    assert \"Professional summary line 15.\" in details[\"summary\"]\n    assert \"Software Engineer at Example Corp\" not in details[\"summary\"]\n\n\ndef test_parse_education_years_degree_and_university_from_resume_lines():\n    text = \"\"\"\n    Education\n    Bachelor of Science in Computer Science, University of Northbridge, 2016 - 2020, GPA: 3.8\n    Master of Science in Data Science | Easton Institute of Technology | 2021 – 2023 | 91%\n    B.Tech in Information Technology (2018 - 2022)\n    Anna University\n    \n    \"\"\"\n\n    records = parse_resume_details(text)[\"education_details\"]\n\n    assert records == [\n        {\n            \"from\": \"2016\",\n            \"to\": \"2020\",\n            \"degree\": \"Bachelor of Science in Computer Science\",\n            \"university\": \"University of Northbridge\",\n            \"grade\": \"3.8\",\n        },\n        {\n            \"from\": \"2021\",\n            \"to\": \"2023\",\n            \"degree\": \"Master of Science in Data Science\",\n            \"university\": \"Easton Institute of Technology\",\n            \"grade\": \"91\",\n        },\n        {\n            \"from\": \"2018\",\n            \"to\": \"2022\",\n            \"degree\": \"B.Tech in Information Technology\",\n            \"university\": \"Anna University\",\n            \"grade\": \"\",\n        },\n    ]\n"
+        }
+    ]
+}
