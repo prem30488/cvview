@@ -26,6 +26,8 @@ class JobOut(BaseModel):
     description: str
     expiry_date: date
     createdby: str
+    match_score: float = 0.0
+    required_experience_years: Optional[float] = None
 
 class ResumeOut(BaseModel):
     resume_id: int
@@ -54,6 +56,10 @@ class ApplicationStatus(BaseModel):
 class ApplicationOut(BaseModel):
     application_id: int
     job_id: str
+    job_title: Optional[str] = None
+    job_description: Optional[str] = None
+    required_experience_years: Optional[float] = None
+    user_experience_years: Optional[float] = None
     appliedby: str
     status: str
     applied_at: str
@@ -67,6 +73,12 @@ class JobScorecard(BaseModel):
     total_offered: int
     total_rejected: int
     total_pending: int
+
+class AdminDashboardStats(BaseModel):
+    total_users: int
+    total_jobs: int
+    total_resumes: int
+    total_applications: int
 
 class JobRatingCreate(BaseModel):
     rating: int = Field(ge=1, le=5)

@@ -9,18 +9,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func
 
 from .db import SessionLocal, initialize_database, User, Resume, Job, Application, JobRating, UserDetails
-from .resume_parser import extract_resume_details, extract_text
+from .resume_parser import calculate_experience_years, extract_resume_details, extract_text
 from .agents import analyze_resume
-from .scoring import extract_skills, extract_experience, candidate_name
+from .scoring import (
+    extract_skills, extract_experience, extract_required_experience, candidate_name, score_candidate,
+)
 from .schemas import (
     RegisterRequest, LoginRequest, UserOut, JobCreate, JobOut,
-    ResumeOut, ApplicationStatus, ApplicationOut, JobScorecard,
+    ResumeOut, ApplicationStatus, ApplicationOut, JobScorecard, AdminDashboardStats,
     JobRatingCreate, JobRatingOut, JobDetailOut, ApplyDetailsOut, AdminCreate,
     UserDetailsOut, UserDetailsUpdate,
 )
 
 app = FastAPI(title="Multi-Agent AI Recruitment System", version="2.0.0")
-RESUME_PARSER_VERSION = 21
+RESUME_PARSER_VERSION = 22
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -96,21 +98,30 @@ def seed_database():
             extra.role = "admin"
 
         seed_jobs = [
-            ("Principal AI Engineer", "Design LLM systems, Python, FastAPI, PostgreSQL, Docker and RAG architecture.", 60),
-            ("Senior Cloud Architect", "AWS, Azure, Kubernetes, Terraform, Docker, networking and distributed systems.", 75),
-            ("Staff Backend Engineer", "Python, Java, REST API, PostgreSQL, microservices and system design.", 45),
-            ("Machine Learning Lead", "PyTorch, TensorFlow, MLOps, Python, NLP and model deployment.", 90),
-            ("Cybersecurity Director", "Security architecture, SIEM, threat modeling, cloud security and compliance.", 60),
-            ("Data Platform Engineer", "Python, SQL, PostgreSQL, Spark, Kafka, dbt and cloud data warehouses.", 50),
-            ("Full Stack Engineering Manager", "React, Node.js, Python, TypeScript, APIs, Docker and team leadership.", 70),
-            ("DevOps Engineering Lead", "Kubernetes, AWS, CI/CD, Linux, Terraform, monitoring and automation.", 55),
-            ("Product Analytics Manager", "SQL, Python, statistics, experimentation, dashboards and data storytelling.", 40),
-            ("Fintech Solutions Architect", "Java, Spring, Python, Kafka, PostgreSQL, security and financial platforms.", 80),
+            ("Principal AI Engineer", "Design LLM systems, Python, FastAPI, PostgreSQL, Docker and RAG architecture.", 60, 8),
+            ("Senior Cloud Architect", "AWS, Azure, Kubernetes, Terraform, Docker, networking and distributed systems.", 75, 7),
+            ("Staff Backend Engineer", "Python, Java, REST API, PostgreSQL, microservices and system design.", 45, 6),
+            ("Machine Learning Lead", "PyTorch, TensorFlow, MLOps, Python, NLP and model deployment.", 90, 7),
+            ("Cybersecurity Director", "Security architecture, SIEM, threat modeling, cloud security and compliance.", 60, 8),
+            ("Data Platform Engineer", "Python, SQL, PostgreSQL, Spark, Kafka, dbt and cloud data warehouses.", 50, 4),
+            ("Full Stack Engineering Manager", "React, Node.js, Python, TypeScript, APIs, Docker and team leadership.", 70, 7),
+            ("DevOps Engineering Lead", "Kubernetes, AWS, CI/CD, Linux, Terraform, monitoring and automation.", 55, 6),
+            ("Product Analytics Manager", "SQL, Python, statistics, experimentation, dashboards and data storytelling.", 40, 5),
+            ("Fintech Solutions Architect", "Java, Spring, Python, Kafka, PostgreSQL, security and financial platforms.", 80, 7),
         ]
         if db.query(Job).count() == 0:
-            for title, description, days in seed_jobs:
-                db.add(Job(job_id=str(uuid4()), title=title, description=description,
+            for title, description, days, required_years in seed_jobs:
+                db.add(Job(job_id=str(uuid4()), title=title,
+                           description=f"{description} Minimum {required_years}+ years of experience required.",
                            expiry_date=date.today() + timedelta(days=days), createdby=admin.userid))
+        else:
+            for title, _, _, required_years in seed_jobs:
+                seeded_job = db.query(Job).filter_by(title=title, createdby=admin.userid).first()
+                if seeded_job and extract_required_experience(seeded_job.description) is None:
+                    seeded_job.description = (
+                        f"{seeded_job.description.rstrip()} "
+                        f"Minimum {required_years}+ years of experience required."
+                    )
         db.commit()
     finally:
         db.close()
@@ -180,7 +191,7 @@ async def store_resume(
             raise HTTPException(status_code=400, detail="Could not extract enough text from resume")
         details = {
             "extracted_name": candidate_name(text),
-            "experience_years": extract_experience(text),
+            "experience_years": parsed_profile["job_experience_details"].get("experience_years"),
             "skills": parsed_profile.get("skills") or extract_skills(text),
         }
         resume = (
@@ -250,20 +261,42 @@ def latest_resume(x_user_id: str | None = Header(default=None, alias="X-User-ID"
         resume = db.query(Resume).filter_by(userid=user.userid).order_by(Resume.resume_id.desc()).first()
         if not resume:
             raise HTTPException(status_code=404, detail="No stored resume")
+        parsed_profile = (resume.details or {}).get("parsed_profile") or {}
+        experience_details = parsed_profile.get("job_experience_details") or {}
+        experience_years = calculate_experience_years(experience_details)
+        if experience_years is None:
+            experience_years = resume.experience_years
         return ResumeOut(resume_id=resume.resume_id, filename=resume.filename,
-                         extracted_name=resume.extracted_name, experience_years=resume.experience_years,
+                         extracted_name=resume.extracted_name, experience_years=experience_years,
                          skills=resume.skills, details=resume.details)
     finally:
         db.close()
 
 
 @app.get("/jobs", response_model=list[JobOut])
-def list_jobs():
+def list_jobs(x_user_id: str | None = Header(default=None, alias="X-User-ID")):
     db = SessionLocal()
     try:
         jobs = db.query(Job).filter(Job.expiry_date >= date.today()).order_by(Job.created_at.desc()).all()
-        return [JobOut(job_id=j.job_id, title=j.title, description=j.description,
-                       expiry_date=j.expiry_date, createdby=j.createdby) for j in jobs]
+        resume = None
+        if x_user_id:
+            user = get_user(db, x_user_id)
+            resume = db.query(Resume).filter_by(userid=user.userid).order_by(Resume.resume_id.desc()).first()
+        return [
+            JobOut(
+                job_id=job.job_id,
+                title=job.title,
+                description=job.description,
+                expiry_date=job.expiry_date,
+                createdby=job.createdby,
+                required_experience_years=extract_required_experience(job.description),
+                match_score=score_candidate(
+                    resume.skills or [],
+                    f"{job.title} {job.description}",
+                )[0] if resume else 0.0,
+            )
+            for job in jobs
+        ]
     finally:
         db.close()
 
@@ -335,7 +368,7 @@ async def apply_job(job_id: str, resume_id: int | None = Query(default=None),
             raise HTTPException(status_code=400, detail="Could not extract enough text from resume")
 
         resume.extracted_name = candidate_name(text)
-        resume.experience_years = extract_experience(text)
+        resume.experience_years = direct_profile["job_experience_details"].get("experience_years")
         resume.skills = direct_profile.get("skills") or extract_skills(text)
         resume.details = {
             "extracted_text_preview": text[:1000],
@@ -362,6 +395,7 @@ async def apply_job(job_id: str, resume_id: int | None = Query(default=None),
         candidate_id = str(uuid4())
         result = analyze_resume(candidate_id, filename, text,
                                 {"title": job.title, "description": job.description})
+        result["experience_years"] = resume.experience_years
         application = Application(job_id=job_id, appliedby=user.userid, resume_id=resume.resume_id,
                                   candidate_id=candidate_id, result=result, status="applied")
         db.add(application)
@@ -379,10 +413,46 @@ def my_applications(x_user_id: str | None = Header(default=None, alias="X-User-I
     db = SessionLocal()
     try:
         user = get_user(db, x_user_id)
-        applications = db.query(Application).filter_by(appliedby=user.userid).order_by(Application.applied_at.desc()).all()
-        return [ApplicationOut(application_id=a.application_id, job_id=a.job_id, appliedby=a.appliedby,
-                               status=a.status, applied_at=a.applied_at.isoformat(), result=a.result)
-                for a in applications]
+        latest_resume = (
+            db.query(Resume)
+            .filter_by(userid=user.userid)
+            .order_by(Resume.resume_id.desc())
+            .first()
+        )
+        applications = (
+            db.query(Application, Job.title, Job.description, Resume)
+            .outerjoin(Job, Application.job_id == Job.job_id)
+            .outerjoin(Resume, Application.resume_id == Resume.resume_id)
+            .filter(Application.appliedby == user.userid)
+            .order_by(Application.applied_at.desc())
+            .all()
+        )
+        outputs = []
+        for application, job_title, job_description, resume in applications:
+            result = application.result or {}
+            experience_years = result.get("experience_years")
+            experience_resume = resume or latest_resume
+            if experience_resume:
+                parsed_profile = (experience_resume.details or {}).get("parsed_profile") or {}
+                experience_details = parsed_profile.get("job_experience_details") or {}
+                calculated_years = calculate_experience_years(experience_details)
+                if calculated_years is not None:
+                    experience_years = calculated_years
+                elif experience_resume.experience_years is not None:
+                    experience_years = experience_resume.experience_years
+            outputs.append(ApplicationOut(
+                application_id=application.application_id,
+                job_id=application.job_id,
+                job_title=job_title,
+                job_description=job_description,
+                required_experience_years=extract_required_experience(job_description or ""),
+                user_experience_years=experience_years,
+                appliedby=application.appliedby,
+                status=application.status,
+                applied_at=application.applied_at.isoformat(),
+                result=result,
+            ))
+        return outputs
     finally:
         db.close()
 
@@ -436,6 +506,21 @@ def admin_dashboard(x_user_id: str | None = Header(default=None, alias="X-User-I
             ))
         scorecards.sort(key=lambda item: item.total_applied, reverse=True)
         return scorecards[:5]
+    finally:
+        db.close()
+
+
+@app.get("/admin/dashboard/stats", response_model=AdminDashboardStats)
+def admin_dashboard_stats(x_user_id: str | None = Header(default=None, alias="X-User-ID")):
+    db = SessionLocal()
+    try:
+        require_admin(db, x_user_id)
+        return AdminDashboardStats(
+            total_users=db.query(func.count(User.userid)).scalar() or 0,
+            total_jobs=db.query(func.count(Job.job_id)).scalar() or 0,
+            total_resumes=db.query(func.count(Resume.resume_id)).scalar() or 0,
+            total_applications=db.query(func.count(Application.application_id)).scalar() or 0,
+        )
     finally:
         db.close()
 
@@ -572,6 +657,7 @@ def get_user_details(x_user_id: str | None = Header(default=None, alias="X-User-
                 **parsed_profile,
             }
             profile.job_experience_details = parsed_profile.get("job_experience_details") or {}
+            latest_resume.experience_years = profile.job_experience_details.get("experience_years")
             if parsed_profile.get("education_details"):
                 profile.education_details = parsed_profile["education_details"]
             profile.skills = parsed_profile.get("skills") or []

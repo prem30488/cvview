@@ -1,4 +1,5 @@
 from pathlib import Path
+from datetime import date
 from pypdf import PdfReader
 from docx import Document
 import io
@@ -10,6 +11,23 @@ _EDUCATION_DATE_RANGE = re.compile(
     r"(?P<to>(?:19|20)\d{2}|present|current|now)",
     re.I,
 )
+_MONTH_WORD = r"Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"
+_WORK_DATE = (
+    rf"(?:(?:{_MONTH_WORD})\.?\s+(?:\d{{1,2}},?\s+)?(?:19|20)\d{{2}}"
+    rf"|\d{{1,2}}\s+(?:{_MONTH_WORD})\.?\s+(?:19|20)\d{{2}}"
+    rf"|(?:19|20)\d{{2}}(?:[./-]\d{{1,2}}(?:[./-]\d{{1,2}})?)?"
+    rf"|\d{{1,2}}[./-](?:19|20)\d{{2}}"
+    r"|present|current|now)"
+)
+_WORK_DATE_RANGE = re.compile(
+    rf"(?<!\w)(?P<start>{_WORK_DATE})\s*(?:-|–|—|\uFFFD|to|until)\s*"
+    rf"(?P<end>{_WORK_DATE})(?!\w)",
+    re.I,
+)
+_MONTH_INDEX = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 _EDUCATION_DEGREE = re.compile(
     r"\b(?:ph\.?d\.?|doctorate|master(?:'s)?|bachelor(?:'s)?|"
     r"b\.?\s?tech\.?|m\.?\s?tech\.?|b\.?\s?e\.?|m\.?\s?e\.?|"
@@ -317,6 +335,109 @@ def _clean_experience_lines(lines: list[str]) -> list[str]:
         if line:
             cleaned_lines.append(line)
     return cleaned_lines
+
+
+def _experience_date_index(value: object) -> int | None:
+    text = str(value or "").strip().strip(",;|()[]")
+    if not text:
+        return None
+    if text.casefold() in {"present", "current", "now"}:
+        current = date.today()
+        return current.year * 12 + current.month
+
+    named_month = re.search(
+        rf"\b(?P<month>{_MONTH_WORD})\.?\s+(?:\d{{1,2}},?\s+)?(?P<year>(?:19|20)\d{{2}})\b",
+        text,
+        re.I,
+    )
+    if not named_month:
+        named_month = re.search(
+            rf"\b(?:\d{{1,2}}\s+)?(?P<month>{_MONTH_WORD})\.?\s+(?P<year>(?:19|20)\d{{2}})\b",
+            text,
+            re.I,
+        )
+    if named_month:
+        return int(named_month.group("year")) * 12 + _MONTH_INDEX[named_month.group("month")[:3].lower()]
+
+    year_first = re.fullmatch(r"((?:19|20)\d{2})(?:[./-](\d{1,2})(?:[./-]\d{1,2})?)?", text)
+    if year_first:
+        month = int(year_first.group(2) or 1)
+        if 1 <= month <= 12:
+            return int(year_first.group(1)) * 12 + month
+
+    month_first = re.fullmatch(r"(\d{1,2})[./-]((?:19|20)\d{2})", text)
+    if month_first:
+        month = int(month_first.group(1))
+        if 1 <= month <= 12:
+            return int(month_first.group(2)) * 12 + month
+
+    year_only = re.fullmatch(r"((?:19|20)\d{2})", text)
+    if year_only:
+        return int(year_only.group(1)) * 12 + 1
+    return None
+
+
+def _duration_months(value: object) -> int:
+    text = str(value or "")
+    years = re.search(r"(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b", text, re.I)
+    months = re.search(r"(\d+(?:\.\d+)?)\s*months?\b", text, re.I)
+    total = (float(years.group(1)) * 12 if years else 0) + (
+        float(months.group(1)) if months else 0
+    )
+    return round(total)
+
+
+def calculate_experience_years(experience_details: object) -> float | None:
+    if not isinstance(experience_details, dict):
+        experience_details = {"details": experience_details}
+
+    intervals: list[tuple[int, int]] = []
+    duration_months = 0
+    entries = experience_details.get("entries") or experience_details.get("experiences") or []
+    if isinstance(entries, list):
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            start = _experience_date_index(
+                entry.get("from") or entry.get("start_date") or entry.get("start")
+            )
+            end = _experience_date_index(
+                entry.get("to") or entry.get("end_date") or entry.get("end")
+            )
+            if start is not None and end is not None and end >= start:
+                intervals.append((start, end))
+            else:
+                duration_months += _duration_months(entry.get("duration"))
+
+    raw_details = experience_details.get("details", [])
+    if isinstance(raw_details, str):
+        raw_details = raw_details.splitlines()
+    if isinstance(raw_details, list):
+        for line in raw_details:
+            for match in _WORK_DATE_RANGE.finditer(str(line)):
+                start = _experience_date_index(match.group("start"))
+                end = _experience_date_index(match.group("end"))
+                if start is not None and end is not None and end >= start:
+                    intervals.append((start, end))
+
+    if not intervals and not duration_months:
+        return None
+
+    merged_months = 0
+    current_start: int | None = None
+    current_end: int | None = None
+    for start, end in sorted(intervals):
+        if current_start is None or current_end is None:
+            current_start, current_end = start, end
+            continue
+        if start <= current_end:
+            current_end = max(current_end, end)
+        else:
+            duration_months += current_end - current_start
+            current_start, current_end = start, end
+    if current_start is not None and current_end is not None:
+        duration_months += current_end - current_start
+    return round(duration_months / 12, 1)
 
 
 def _merge_wrapped_certification_lines(lines: list[str]) -> list[str]:
@@ -806,6 +927,9 @@ def parse_resume_details(text: str) -> dict:
     linkedin = sorted(set(re.findall(r"https?://(?:[a-z]{2,3}\.)?linkedin\.com/in/[^\s),]+", text, re.I)))
     github = sorted(set(re.findall(r"https?://(?:www\.)?github\.com/[^\s),]+", text, re.I)))
     urls = sorted(set(re.findall(r"https?://[^\s<>)]+", text, re.I)))
+    experience_years = calculate_experience_years({"details": experience_lines})
+    if experience_years is None:
+        experience_years = extract_experience(text)
 
     return {
         "name": name_parts[0] if name_parts else None,
@@ -815,7 +939,7 @@ def parse_resume_details(text: str) -> dict:
         "email": email_match.group(0) if email_match else None,
         "phone": phone_match.group(0).strip() if phone_match else None,
         "job_experience_details": {
-            "experience_years": extract_experience(text),
+            "experience_years": experience_years,
             "details": experience_lines,
             "projects": project_lines,
         },
@@ -860,5 +984,10 @@ def extract_resume_details(filename: str, content: bytes) -> tuple[str, dict]:
         project_entries = _pdf_project_entries(content)
         if project_entries:
             parsed_profile["job_experience_details"]["projects"] = project_entries
+
+    experience_details = parsed_profile.get("job_experience_details") or {}
+    experience_years = calculate_experience_years(experience_details)
+    if experience_years is not None:
+        experience_details["experience_years"] = experience_years
 
     return text, parsed_profile

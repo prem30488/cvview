@@ -301,6 +301,34 @@ function normalizeExperience(value) {
   });
 }
 
+function experienceDurationMonths(entry) {
+  const duration = String(entry.duration || '').trim();
+  if (/^less than 1 month$/i.test(duration)) return 0;
+
+  const years = duration.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b/i);
+  const months = duration.match(/(\d+(?:\.\d+)?)\s*(?:months?|mos?)\b/i);
+  if (years || months) {
+    return Math.round((years ? Number(years[1]) * 12 : 0) + (months ? Number(months[1]) : 0));
+  }
+
+  const from = extractDateTokens(String(entry.from || ''))[0];
+  const to = extractDateTokens(String(entry.to || ''))[0];
+  if (!from || !to) return null;
+  return Math.max(0, (to.year - from.year) * 12 + to.month - from.month);
+}
+
+function calculateExperienceYears(entries) {
+  let totalMonths = 0;
+  let hasDuration = false;
+  for (const entry of entries) {
+    const months = experienceDurationMonths(entry);
+    if (months == null) continue;
+    totalMonths += months;
+    hasDuration = true;
+  }
+  return hasDuration ? Math.round((totalMonths / 12) * 10) / 10 : null;
+}
+
 function normalizeEducation(value) {
   const structured = Array.isArray(value)
     ? (value.some(entry => entry && typeof entry === 'object') ? value : null)
@@ -414,7 +442,8 @@ function normalizeProjects(value) {
     .map(project => ({ ...project, description: project.description.join('\n') }));
 }
 
-function ExperienceTable({ entries }) {
+function ExperienceTable({ entries, totalExperienceYears }) {
+  const calculatedExperienceYears = calculateExperienceYears(entries) ?? totalExperienceYears;
   return (
     <section className="profile-table-section">
       <h3>Experience details</h3>
@@ -428,6 +457,7 @@ function ExperienceTable({ entries }) {
           <tr className="profile-description-row"><td colSpan="6"><strong>Description:</strong> {entry.description || EMPTY_CELL}</td></tr>
         </Fragment>)}</tbody>
       </table></div> : <p className="empty-table">No experience details were extracted.</p>}
+      <p className="total-experience">Total experience: <strong>{calculatedExperienceYears == null ? 'Not specified' : `${calculatedExperienceYears} years`}</strong></p>
     </section>
   );
 }
@@ -518,12 +548,14 @@ function App() {
   const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
   const [dashboard, setDashboard] = useState([]);
+  const [dashboardStats, setDashboardStats] = useState(null);
   const [resume, setResume] = useState(null);
   const [selected, setSelected] = useState(null);
   const [auth, setAuth] = useState(() => JSON.parse(sessionStorage.getItem('cvview-auth') || 'null'));
   const [toast, setToast] = useState('');
   const [details, setDetails] = useState(null);
   const [dataUseConsent, setDataUseConsent] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('cvview-theme') === 'dark' ? 'dark' : 'light');
 
   const headers = (json = false) => {
     const value = { ...(json ? { 'Content-Type': 'application/json' } : {}) };
@@ -534,7 +566,7 @@ function App() {
   const notify = (message) => { setToast(message); setTimeout(() => setToast(''), 3500); };
 
   async function loadJobs() {
-    const data = await fetch(`${API}/jobs`).then(r => r.json());
+    const data = await fetch(`${API}/jobs`, { headers: headers() }).then(r => r.json());
     setJobs(Array.isArray(data) ? data : []);
   }
 
@@ -551,12 +583,22 @@ function App() {
     setDetails(profileWithResumeDetails(profile, resumes));
     setDataUseConsent(Boolean(profile?.data_use_consent));
     if (auth.role === 'admin' || auth.role === 'superadmin') {
-      fetch(`${API}/admin/dashboard`, { headers: headers() }).then(r => r.ok ? r.json() : []).then(setDashboard);
+      const options = { headers: headers() };
+      const [scorecards, stats] = await Promise.all([
+        fetch(`${API}/admin/dashboard`, options).then(r => r.ok ? r.json() : []),
+        fetch(`${API}/admin/dashboard/stats`, options).then(r => r.ok ? r.json() : null),
+      ]);
+      setDashboard(Array.isArray(scorecards) ? scorecards : []);
+      setDashboardStats(stats);
     }
   }
 
-  useEffect(() => { loadJobs(); }, []);
+  useEffect(() => { loadJobs(); }, [auth]);
   useEffect(() => { loadPrivate(); }, [auth]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('cvview-theme', theme);
+  }, [theme]);
 
   async function authenticate(mode, form) {
     const payload = Object.fromEntries(new FormData(form));
@@ -601,6 +643,7 @@ function App() {
     const uploadedResume = await response.json();
     setResume(uploadedResume);
     setDataUseConsent(true);
+    await loadJobs();
     const profile = await fetch(`${API}/users/me/details`, { headers: headers() }).then(r => r.ok ? r.json() : null);
     setDetails(profileWithResumeDetails(profile, uploadedResume));
     notify('Resume saved and details filled automatically');
@@ -617,6 +660,10 @@ function App() {
     if (response.ok) { openJob(selected); notify('Thank you for your feedback'); }
   }
 
+  const currentUserExperienceYears = calculateExperienceYears(
+    normalizeExperience(details?.job_experience_details)
+  ) ?? details?.job_experience_details?.experience_years ?? resume?.experience_years;
+
   return (
     <div className="app">
       <header className="nav">
@@ -627,6 +674,12 @@ function App() {
           {auth && <button className={view === 'applications' ? 'active' : ''} onClick={() => setView('applications')}>My applications</button>}
           {(auth?.role === 'admin' || auth?.role === 'superadmin') && <button className={view === 'admin' ? 'active' : ''} onClick={() => setView('admin')}>Admin</button>}
         </nav>
+        <button
+          className="outline theme-toggle"
+          type="button"
+          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} theme`}
+          onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')}
+        >{theme === 'light' ? '☾ Dark' : '☀ Light'}</button>
         {auth ? <button className="outline" onClick={logout}>Sign out</button> : <button className="primary" onClick={() => setView('auth')}>Sign in</button>}
       </header>
 
@@ -644,8 +697,9 @@ function App() {
         <section className="toolbar"><h2>Top opportunities</h2><span>{jobs.length} jobs available</span></section>
         <section className="job-grid">
           {jobs.map((job, index) => <article className="job-card" key={job.job_id}>
-            <div className="job-top"><span className={`logo logo-${index % 5}`}>{job.title.split(' ').map(w => w[0]).slice(0,2).join('')}</span><span className="tag">Premium</span></div>
+            <div className="job-top"><span className={`logo logo-${index % 5}`}>{job.title.split(' ').map(w => w[0]).slice(0,2).join('')}</span><span className="match-score">Match {job.match_score ?? 0}%</span><span className="tag">Premium</span></div>
             <h3>{job.title}</h3><p>{job.description}</p>
+            <div className="job-experience"><span>Required experience</span><strong>{job.required_experience_years == null ? 'Not specified' : `${job.required_experience_years}+ years`}</strong></div>
             <div className="meta"><span>Expires {new Date(job.expiry_date).toLocaleDateString()}</span><span>Full-time</span></div>
             <button onClick={() => openJob(job)}>View & apply <b>→</b></button>
           </article>)}
@@ -695,7 +749,10 @@ function App() {
             <label>Address<input name="address" defaultValue={details.address || ''}/></label>
           </div>
           <label>Professional summary<textarea className="professional-summary" name="summary" rows={Math.min(40, Math.max(10, Math.ceil((details.summary || '').length / 100)))} defaultValue={details.summary || ''}/></label>
-          <ExperienceTable entries={normalizeExperience(details.job_experience_details)} />
+          <ExperienceTable
+            entries={normalizeExperience(details.job_experience_details)}
+            totalExperienceYears={details.job_experience_details?.experience_years ?? resume?.experience_years}
+          />
           <ProjectsTable entries={details.job_experience_details?.projects} />
           <TechnicalSkillsSection skills={details.skills} />
           <EducationTable entries={normalizeEducation(details.education_details)} />
@@ -706,10 +763,53 @@ function App() {
       </section></main>}
 
       {view === 'applications' && <main className="narrow"><section className="panel"><p className="eyebrow">Application tracker</p><h1>My applications</h1>
-        {applications.length === 0 ? <p>You have not applied to a job yet.</p> : <div className="table">{applications.map(app => <div className="table-row" key={app.application_id}><div><b>Job {app.job_id.slice(0,8)}</b><small>Match score: {app.result.match_score}%</small></div><span className={`status ${app.status}`}>{app.status}</span></div>)}</div>}
+        {applications.length === 0 ? <p>You have not applied to a job yet.</p> : <div className="application-list">{applications.map(app => {
+          const result = app.result || {};
+          const userExperienceYears = app.user_experience_years ?? result.experience_years ?? currentUserExperienceYears;
+          const experienceComparison = userExperienceYears == null || app.required_experience_years == null
+            ? ''
+            : userExperienceYears < app.required_experience_years ? 'experience-below' : 'experience-meets';
+          const skillGroups = [
+            ['Resume skills', result.skills],
+            ['Matched skills', result.matched_skills],
+            ['Missing skills', result.missing_skills],
+          ];
+          return <article className="application-card" key={app.application_id}>
+            <header className="application-card-header">
+              <div>
+                <h2>{app.job_title || `Job ${app.job_id.slice(0, 8)}`}</h2>
+                {app.job_description && <p className="application-job-description">{app.job_description}</p>}
+                <small>Applied {new Date(app.applied_at).toLocaleDateString()}</small>
+              </div>
+              <span className={`status ${app.status}`}>{app.status}</span>
+            </header>
+            <div className="application-overview">
+              <div><small>Match score</small><strong>{result.match_score ?? 0}%</strong></div>
+              <div className={experienceComparison}><small>Your experience</small><strong>{userExperienceYears == null ? 'Not specified' : `${userExperienceYears} years`}</strong></div>
+              <div><small>Required experience</small><strong>{app.required_experience_years == null ? 'Not specified' : `${app.required_experience_years}+ years`}</strong></div>
+            </div>
+            {result.summary && <p className="application-summary">{result.summary}</p>}
+            <div className="application-skills">
+              {skillGroups.map(([label, skills]) => Array.isArray(skills) && skills.length > 0 && <section className="application-skill-group" key={label}>
+                <h3>{label}</h3>
+                <div className="skill-row">{skills.map(skill => <span key={skill}>{skill}</span>)}</div>
+              </section>)}
+            </div>
+            {Array.isArray(result.interview_questions) && result.interview_questions.length > 0 && <details className="application-questions">
+              <summary>Interview questions</summary>
+              <ol>{result.interview_questions.map((question, index) => <li key={`${index}-${question}`}>{question}</li>)}</ol>
+            </details>}
+          </article>;
+        })}</div>}
       </section></main>}
 
       {view === 'admin' && <main className="narrow"><section className="panel"><p className="eyebrow">Recruitment analytics</p><h1>Admin dashboard</h1>
+        {dashboardStats && <div className="totals-grid">
+          <article className="total-card"><strong>{dashboardStats.total_users}</strong><span>Registered users</span></article>
+          <article className="total-card"><strong>{dashboardStats.total_jobs}</strong><span>Total jobs</span></article>
+          <article className="total-card"><strong>{dashboardStats.total_resumes}</strong><span>Total resumes</span></article>
+          <article className="total-card"><strong>{dashboardStats.total_applications}</strong><span>Total applications</span></article>
+        </div>}
         <div className="score-grid">{dashboard.map(card => <article className="score-card" key={card.job_id}><h3>{card.title}</h3><span>Expires {new Date(card.expiry_date).toLocaleDateString()}</span><div><b>{card.total_applied}</b><small>Applied</small></div><div><b>{card.total_offered}</b><small>Offered</small></div><div><b>{card.total_rejected}</b><small>Rejected</small></div><div><b>{card.total_pending}</b><small>Pending</small></div></article>)}</div>
       </section></main>}
 

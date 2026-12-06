@@ -1,11 +1,50 @@
 from unittest.mock import patch
 
-from app.scoring import extract_skills, score_candidate
-from app.resume_parser import extract_resume_details, parse_resume_details
+from app.scoring import extract_required_experience, extract_skills, score_candidate
+from app.resume_parser import calculate_experience_years, extract_resume_details, parse_resume_details
 
 def test_extract_skills():
     assert "python" in extract_skills("Built APIs using Python and FastAPI")
 
+def test_extract_required_experience_from_minimum_and_range():
+    assert extract_required_experience("Requires at least 5 years of experience") == 5
+    assert extract_required_experience("3-5 years of relevant experience") == 3
+    assert extract_required_experience("Experience: 4+ years") == 4
+    assert extract_required_experience("Python and Docker skills required") is None
+
+def test_calculate_experience_years_merges_overlapping_date_ranges():
+    experience = {
+        "details": [
+            "Software Engineer, Jan 2020 - Jan 2022",
+            "Senior Engineer, Jun 2021 - Jan 2023",
+        ],
+    }
+
+    assert calculate_experience_years(experience) == 3
+
+def test_resume_profile_uses_experience_section_durations():
+    text = """
+    Professional Experience
+    Software Engineer at Northwind, Jan 2020 - Jan 2022
+    Senior Engineer at Northwind, Jun 2021 - Jan 2023
+
+    Education
+    Bachelor of Science, Northbridge University, 2016 - 2020
+    """
+
+    profile = parse_resume_details(text)
+
+    assert profile["job_experience_details"]["experience_years"] == 3
+
+def test_calculate_experience_years_uses_structured_durations():
+    experience = {
+        "entries": [
+            {"duration": "1 year 6 months"},
+            {"duration": "6 months"},
+        ],
+    }
+
+    assert calculate_experience_years(experience) == 2
 
 def test_resume_skills_include_full_skill_section_without_category_labels():
     text = """

@@ -33,6 +33,26 @@ def extract_experience(text: str):
                 pass
     return None
 
+def extract_required_experience(text: str):
+    range_match = re.search(
+        r"\b(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*\d+(?:\.\d+)?\s*(?:years?|yrs?)\b",
+        text,
+        re.I,
+    )
+    if range_match:
+        return float(range_match.group(1))
+
+    patterns = [
+        r"\b(?:at least|minimum(?: of)?|more than|over)\s+(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)\b",
+        r"\b(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)\s+(?:of\s+)?(?:(?:relevant|professional|hands-on)\s+)?experience\b",
+        r"\bexperience\s*(?:of|:|-)?\s*(\d+(?:\.\d+)?)\s*(?:\+|plus)?\s*(?:years?|yrs?)\b",
+    ]
+    for pattern in patterns:
+        match = re.search(pattern, text, re.I)
+        if match:
+            return float(match.group(1))
+    return None
+
 def candidate_name(text: str):
     for line in [x.strip() for x in text.splitlines() if x.strip()][:8]:
         if len(line) <= 60 and not any(ch.isdigit() for ch in line) and "@" not in line:
